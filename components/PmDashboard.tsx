@@ -6,9 +6,11 @@ import type { PortalData, PortalLog } from "./Portal";
 import { ColumnBars, Donut, DayBars, SERIES, toSlices, type DayBar } from "./Charts";
 import { DateRange, presetRange, type Range } from "./DateRange";
 import { WorkInsights } from "./WorkInsights";
+import { ProjectDocs } from "./ProjectDocs";
 import { Badge, Empty, FilterBar, FilterSelect, usePaged } from "./ui";
 import { fmtDate, shiftDay, today, weekStart } from "@/lib/calc";
 import { REPORT_STATUS } from "@/lib/types";
+import { PageSkeleton } from "./Skeleton";
 
 const isActive = (s: string) => s !== "Completed" && s !== "Cancelled";
 const h = (n: number) => `${Math.round(n * 10) / 10} h`;
@@ -37,7 +39,7 @@ export function PmDashboard({ data, onOpen }: { data: PortalData; onOpen: (order
           <FilterSelect label="Project" value={project} onChange={setProject} options={[["", "All projects"], ...live.map((o) => [o.id, `${o.no} · ${o.material}`] as [string, string])]} />
         </div>
         <div className="dash-facts">
-          <span><b>{live.length}</b> projects</span>
+          <span><b>{orders.length}</b> projects</span>
           <span><b>{running.length}</b> running</span>
           <span><b>{completed.length}</b> completed</span>
           <span><b>{h(allHours)}</b> all time</span>
@@ -95,7 +97,7 @@ export function PmProject({ data, orderId, onBack, onAssign }: { data: PortalDat
   const { rows, pager } = usePaged(shown, [q, person, status, task], 50);
 
   if (!o) return <div className="empty">Project not found. <button className="link" onClick={onBack}>Back</button></div>;
-  if (!logs) return <div className="empty">Loading…</div>;
+  if (!logs) return <PageSkeleton kind="detail" />;
 
   const sum = (list: PortalLog[]) => list.reduce((s, w) => s + w.hours, 0);
   const total = sum(all);
@@ -197,6 +199,9 @@ export function PmProject({ data, orderId, onBack, onAssign }: { data: PortalDat
           </div>
         </section>
       </div>
+
+      <h3 className="mw-h">Documents</h3>
+      <ProjectDocs orderId={orderId} />
 
       <h3 className="mw-h">All reports</h3>
       <div className="panel">

@@ -12,6 +12,8 @@ import { Icon } from "@/components/icons";
 import { Badge, statusLabel } from "@/components/ui";
 import { fmtDate, invTotal, moneyR, r2, shiftDay, short, today, weekStart, workingDays } from "@/lib/calc";
 import type { Invoice } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
+import { loadAppearance } from "@/lib/appearance";
 
 const daysFrom = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
 function greeting() {
@@ -37,6 +39,15 @@ export default function Dashboard() {
   const [range, setRange] = useRange();
   const [hello, setHello] = useState("Welcome back");
   useEffect(() => setHello(greeting()), []);
+  // "Open on" in Settings › Appearance: go to the chosen page once per visit
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("bs360.opened")) return;
+      sessionStorage.setItem("bs360.opened", "1");
+      const start = loadAppearance().start;
+      if (start && start !== "/") router.replace(start);
+    } catch {}
+  }, [router]);
 
   const m = useMemo(() => {
     const now = today();
@@ -121,7 +132,7 @@ export default function Dashboard() {
     return { weekly, buckets, billedS, recdS, costS, profitS, billed, billedPrev, recd, recdPrev, profit, profitPrev, income, cost, owed, open, aging, overdue, dueSoon, pipeline, pipeTotal, running, toBill, topClients, team, teamPct, paidH, feed };
   }, [db, calc, range]);
 
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton kind="dashboard" />;
   const margin = m.income > 0 ? Math.round((m.profit / m.income) * 100) : 0;
   const odAmt = m.overdue.reduce((s, i) => s + calc.invBal(i), 0);
   const topMax = Math.max(1, ...m.topClients.map(([, v]) => v));

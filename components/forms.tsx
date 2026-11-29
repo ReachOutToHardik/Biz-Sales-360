@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useDb } from "./DbProvider";
+import { ImportDoc } from "./ImportDoc";
+import { clientNameFrom, matchClient, notesFrom, type Extracted } from "@/lib/docparse";
+import { uploadDoc } from "@/lib/docstore";
 import { Field, Modal, statusLabel } from "./ui";
 import { ask, toast } from "./Notify";
 import { addDays, fmtDate, hourlyFromMonthly, invBase, invTax, invTotal, money, pad, r2, today, uid, workingDays } from "@/lib/calc";
@@ -93,7 +96,7 @@ export function OrderForm({ order, onClose }: { order?: Order; onClose: Close })
   const { db, update } = useDb();
   const clients = useClientOptions();
   const unit = db.settings.unit;
-  const { v, bind } = useForm({
+  const { v, bind, setV } = useForm({
     no: order?.no ?? db.settings.ordPrefix + pad(db.settings.nextOrd),
     date: order?.date ?? today(),
     clientId: order?.clientId ?? "",
@@ -105,38 +108,93 @@ export function OrderForm({ order, onClose }: { order?: Order; onClose: Close })
     delivery: order?.delivery ?? "",
     notes: order?.notes ?? "",
   });
+  const [doc, setDoc] = useState<File | null>(null);
+  const [newClient, setNewClient] = useState<Omit<Client, "id"> | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const fromDoc = (x: Extracted, file: File) => {
+    setDoc(file);
+    const match = matchClient(x, db.clients);
+    if (!match && x.client.name) setNewClient({ name: clientNameFrom(x), contact: x.client.contact, phone: x.client.phone, email: x.client.email, gstin: x.client.gstin, city: x.client.city, address: x.client.address, creditDays: db.settings.creditDays });
+    else setNewClient(null);
+    setV((p) => ({
+      ...p,
+      clientId: match ? match.id : x.client.name ? "__new" : p.clientId,
+      material: x.service || p.material,
+      site: x.site || p.site,
+      date: x.refDate || p.date,
+      delivery: x.target || p.delivery,
+      qty: x.fee ? "1" : p.qty,
+      rate: x.fee ? String(x.fee) : p.rate,
+      notes: [notesFrom(x, file.name), p.notes].filter(Boolean).join("\n\n"),
+    }));
+  };
+
   const save = async () => {
     if (!checkRequired([[v.no, "Project no."], [v.date, "Start date"], [v.clientId, "Client"], [v.material, "Service"], [v.qty, "Quantity"], [v.rate, "Rate"]])) return;
-    const data = { ...v, qty: Number(v.qty) || 0, rate: Number(v.rate) || 0, status: v.status as Order["status"] };
-    await update((d) => {
-      if (order) Object.assign(d.orders.find((o) => o.id === order.id)!, data);
-      else {
-        d.orders.push({ id: uid(), ...data });
-        d.settings.nextOrd++;
+    if (v.clientId === "__new" && !newClient?.name.trim()) return toast("Client name is required", "error");
+    setSaving(true);
+    const id = order?.id ?? uid();
+    const clientId = v.clientId === "__new" ? uid() : v.clientId;
+    const data = { ...v, clientId, qty: Number(v.qty) || 0, rate: Number(v.rate) || 0, status: v.status as Order["status"] };
+    try {
+      await update((d) => {
+        if (v.clientId === "__new" && newClient) d.clients.push({ id: clientId, ...newClient, name: newClient.name.trim() });
+        if (order) Object.assign(d.orders.find((o) => o.id === order.id)!, data);
+        else {
+          d.orders.push({ id, ...data });
+          d.settings.nextOrd++;
+        }
+      });
+      if (doc) {
+        try {
+          await uploadDoc(id, doc);
+          toast(order ? "Saved, and the document is attached" : "Project created, document saved with it");
+        } catch (e) {
+          toast(`Project saved, but the document didn't upload: ${(e as Error).message}`, "error");
+        }
       }
-    });
-    onClose();
+      onClose();
+    } finally {
+      setSaving(false);
+    }
   };
+
   return (
-    <Modal title={order ? "Edit project" : "New project"} onClose={onClose} footer={<Footer onClose={onClose} onSave={save} />}>
+    <Modal title={order ? "Edit project" : "New project"} onClose={onClose} footer={<><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save"}</button></>}>
+      {!order && <ImportDoc us={{ name: db.settings.company, gstin: db.settings.gstin, phone: db.settings.phone, email: db.settings.email }} onRead={fromDoc} />}
       <div className="grid2">
         <Field label="Project no." req><input {...bind("no")} /></Field>
         <Field label="Start date" req><input type="date" {...bind("date")} /></Field>
         <Field label="Client" req full>
           <select {...bind("clientId")}>
             <option value="">— Select client —</option>
+            {newClient && <option value="__new">+ New client: {newClient.name}</option>}
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
+        {v.clientId === "__new" && newClient && (
+          <div className="newclient full">
+            <b>New client from the document</b>
+            <div className="grid2">
+              <Field label="Name" req full><input value={newClient.name} onChange={(e) => setNewClient({ ...newClient, name: e.target.value })} /></Field>
+              <Field label="Contact person"><input value={newClient.contact ?? ""} onChange={(e) => setNewClient({ ...newClient, contact: e.target.value })} /></Field>
+              <Field label="Phone"><input value={newClient.phone ?? ""} onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })} /></Field>
+              <Field label="Email"><input value={newClient.email ?? ""} onChange={(e) => setNewClient({ ...newClient, email: e.target.value })} /></Field>
+              <Field label="GSTIN"><input value={newClient.gstin ?? ""} onChange={(e) => setNewClient({ ...newClient, gstin: e.target.value })} /></Field>
+              <Field label="Address" full><input value={newClient.address ?? ""} onChange={(e) => setNewClient({ ...newClient, address: e.target.value })} /></Field>
+            </div>
+          </div>
+        )}
         <Field label="Service / scope of work" req><input {...bind("material")} placeholder="e.g. Mining Plan preparation – Limestone" /></Field>
-        <Field label="Mine / Loading site"><input {...bind("site")} /></Field>
+        <Field label="Site / mine"><input {...bind("site")} /></Field>
         <Field label={`Quantity (${unit})`} req><input type="number" step="any" {...bind("qty")} /></Field>
         <Field label={`Rate per ${unit} (₹)`} req><input type="number" step="any" {...bind("rate")} /></Field>
         <Field label="Status">
           <select {...bind("status")}>{ORDER_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select>
         </Field>
         <Field label="Target date"><input type="date" {...bind("delivery")} /></Field>
-        <Field label="Notes" full><textarea {...bind("notes")} /></Field>
+        <Field label="Notes (client PO, payment terms, scope)" full><textarea rows={5} {...bind("notes")} /></Field>
         <div className="calc">
           Project fee (before GST): <b>{money(r2((Number(v.qty) || 0) * (Number(v.rate) || 0)))}</b>
         </div>
@@ -145,7 +203,6 @@ export function OrderForm({ order, onClose }: { order?: Order; onClose: Close })
   );
 }
 
-/* ---------------- Invoice ---------------- */
 export function InvoiceForm({ invoice, fromOrderId, onClose }: { invoice?: Invoice; fromOrderId?: string; onClose: Close }) {
   const { db, calc, update } = useDb();
   const clients = useClientOptions();

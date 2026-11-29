@@ -9,6 +9,7 @@ import { ask, toast } from "@/components/Notify";
 import { IconBtn, PageTop } from "@/components/ui";
 import { money } from "@/lib/calc";
 import type { Expense } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { x: Expense; project: string; service: string; client: string; person: string };
 
@@ -25,7 +26,7 @@ export default function CostsPage() {
       }),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     const total = list.reduce((s, r) => s + r.x.amount, 0);

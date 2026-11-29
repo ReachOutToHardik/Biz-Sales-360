@@ -7,6 +7,7 @@ import { ask } from "@/components/Notify";
 import { PortalShell, usePortal, type PortalLog } from "@/components/Portal";
 import { fmtDate, shiftDay, today, weekStart } from "@/lib/calc";
 import { REPORT_STATUS, REPORT_TASKS } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 const QUICK_HOURS = [1, 2, 4, 8];
 const BACKDATE_DAYS = 14;
@@ -28,7 +29,7 @@ function DailyReport() {
   const [status, setStatus] = useState<Status>("progress");
   const [saving, setSaving] = useState(false);
 
-  if (!data) return <div className="empty" style={{ paddingTop: 80 }}>Loading…</div>;
+  if (!data) return <div className="portal-boot"><PageSkeleton kind="portal" /></div>;
   const { me, orders, logs, settings } = data;
   const isToday = day === today();
   const minDay = shiftDay(today(), -BACKDATE_DAYS);

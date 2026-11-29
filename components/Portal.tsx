@@ -15,6 +15,11 @@ export interface PortalData {
   orders: PortalOrder[];
   staff?: { id: string; name: string; role: string }[];
   logs: PortalLog[];
+  /** Manager only: client names (to start a project) and our own company (so a PO's vendor isn't taken for the client). */
+  clients?: { id: string; name: string; gstin?: string }[];
+  us?: { name: string; gstin?: string; phone?: string; email?: string };
+  /** Id of the project just created by this request. */
+  created?: string;
   /** Manager only: all-time hours per order. */
   totals?: Record<string, { hours: number; entries: number; first: string; last: string; people: Record<string, number> }>;
 }
@@ -33,7 +38,7 @@ export function usePortal() {
     return () => document.removeEventListener("visibilitychange", onShow);
   }, [load]);
 
-  /** Send a change; the server answers with the updated view. Returns false if it was refused. */
+  /** Send a change; the server answers with the updated view (returned). Returns false if it was refused. */
   const send = useCallback(async (body: Record<string, unknown>) => {
     const res = await fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (res.status === 401) {
@@ -46,7 +51,7 @@ export function usePortal() {
       return false;
     }
     setData(out);
-    return true;
+    return out as PortalData;
   }, []);
   return { data, send, reload: load };
 }

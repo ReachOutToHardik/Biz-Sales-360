@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import MineScene from "@/components/MineScene";
+import { BootScreen } from "@/components/BootScreen";
 
 type DayTime = "morning" | "afternoon" | "evening" | "night";
 const GREETING: Record<DayTime, string> = { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening", night: "Good evening" };
@@ -65,7 +66,7 @@ export default function LoginPage() {
     }
   };
 
-  if (mode === "loading") return <div className="empty" style={{ paddingTop: 80 }}>Loading…</div>;
+  if (mode === "loading") return <BootScreen />;
 
   return (
     <div className="login-split">

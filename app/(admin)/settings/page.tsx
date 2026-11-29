@@ -6,6 +6,8 @@ import { Field, PageTop } from "@/components/ui";
 import { ask, toast } from "@/components/Notify";
 import { invTotal, r2, today, workingDays } from "@/lib/calc";
 import { blankDb, normalizeDb, type Settings } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
+import { AppearanceSettings } from "@/components/AppearanceSettings";
 
 function download(name: string, text: string, type: string) {
   const a = document.createElement("a");
@@ -21,13 +23,13 @@ export default function SettingsPage() {
   const [s, setS] = useState<Settings>(db.settings);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => setS(db.settings), [db.settings]);
-  type Tab = "company" | "team" | "time" | "backup";
+  type Tab = "company" | "team" | "time" | "look" | "backup";
   const [tab, setTab] = useState<Tab>("company");
   // Open a tab straight from a link like /settings?tab=team
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
     if (t === "team") window.location.replace("/people");
-    else if (t === "company" || t === "time" || t === "backup") setTab(t);
+    else if (t === "company" || t === "time" || t === "look" || t === "backup") setTab(t);
   }, []);
   const pick = (t: Tab) => {
     setTab(t);
@@ -126,14 +128,14 @@ export default function SettingsPage() {
     toast("All data erased");
   };
 
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton kind="detail" />;
 
   return (
     <>
       <PageTop title="Settings" />
       <div className="toolbar">
         <div className="tabs">
-          {([["company", "Company"], ["time", "Working time"], ["backup", "Backup & export"]] as [Tab, string][]).map(([k, l]) => (
+          {([["company", "Company"], ["time", "Working time"], ["look", "Appearance"], ["backup", "Backup & export"]] as [Tab, string][]).map(([k, l]) => (
             <button key={k} className={tab === k ? "on" : ""} onClick={() => pick(k)}>
               {l}
               {k === "team" && <span className="count">{db.staff.filter((p) => p.active).length}</span>}
@@ -168,6 +170,8 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {tab === "look" && <AppearanceSettings />}
+
       {tab === "time" && (
         <div className="panel">
           <h3>Working time <small>Used to work out hourly cost and to auto-log hours</small></h3>
@@ -196,8 +200,8 @@ export default function SettingsPage() {
         <h3>Backup &amp; export</h3>
         <div className="pad">
           <p className="muted" style={{ marginTop: 0 }}>
-            Your data is saved in <b>data/db.json</b> inside the app folder, and a copy of the previous day is kept in <b>data/auto-backups</b>.
-            Also download a backup regularly and keep it on Google Drive or a pen drive.
+            Your data is saved online in Supabase, and a full copy is kept there every day. Project documents (POs, reports) are stored there too.
+            For extra safety, download a backup now and then and keep it on Google Drive or a pen drive.
           </p>
           <div className="toolbar">
             <button className="btn" onClick={() => download(`BizSales360-backup-${today()}.json`, JSON.stringify(db, null, 1), "application/json")}>

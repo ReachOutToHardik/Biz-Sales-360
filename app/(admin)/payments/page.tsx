@@ -8,6 +8,7 @@ import { ask, toast } from "@/components/Notify";
 import { IconBtn, PageTop } from "@/components/ui";
 import { money } from "@/lib/calc";
 import type { Payment } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { p: Payment; client: string; clientId: string; inv: string; project: string; tds: boolean };
 
@@ -23,7 +24,7 @@ export default function PaymentsPage() {
       }),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     const total = list.reduce((s, r) => s + (Number(r.p.amount) || 0), 0);

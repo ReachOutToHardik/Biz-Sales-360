@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BootScreen } from "./BootScreen";
 
 export interface Me {
   role: "admin" | "manager" | "team" | null;
@@ -24,11 +25,12 @@ export default function AuthGate({ role, children }: { role: "admin" | "manager"
       })
       .catch(() => window.location.replace("/login"));
   }, [role]);
-  if (!me) return <div className="empty" style={{ paddingTop: 80 }}>Loading…</div>;
+  if (!me) return <BootScreen />;
   return <>{children(me)}</>;
 }
 
 export async function logout() {
   await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
+  try { sessionStorage.removeItem("bs360.opened"); } catch {}
   window.location.assign("/login");
 }

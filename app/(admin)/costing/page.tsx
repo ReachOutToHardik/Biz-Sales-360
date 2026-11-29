@@ -8,6 +8,7 @@ import { pctText, VERDICT_CLASS } from "@/components/OrderCost";
 import { Badge, PageTop, statusLabel } from "@/components/ui";
 import { moneyR, r2, short } from "@/lib/calc";
 import type { Order } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { o: Order; e: ReturnType<ReturnType<typeof useDb>["calc"]["orderEcon"]>; client: string };
 
@@ -19,7 +20,7 @@ export default function ProfitPage() {
     () => db.orders.filter((o) => o.status !== "Cancelled").map((o) => ({ o, e: calc.orderEcon(o), client: calc.clientName(o.clientId) })),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const costed = rows.filter((r) => r.e.cost > 0);
   const t = costed.reduce((a, { e }) => ({ rev: a.rev + e.revenue, cost: a.cost + e.cost, team: a.team + e.labour, exp: a.exp + e.expenses, proj: a.proj + e.projProfit }), { rev: 0, cost: 0, team: 0, exp: 0, proj: 0 });

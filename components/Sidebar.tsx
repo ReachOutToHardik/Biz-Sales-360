@@ -58,14 +58,14 @@ export default function Sidebar() {
         <button className="icon-btn" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
           <Icon name="menu" />
         </button>
-        <div className="logo sm">360</div>
+        <img className="mark sm" src="/mining360-mark.png" alt="Mining 360" />
         <span className="brand-name">Biz Sales 360</span>
       </div>
       <div className={"scrim" + (mobileOpen ? " show" : "")} onClick={() => setMobileOpen(false)} />
 
       <aside className={(collapsed ? "collapsed" : "") + (mobileOpen ? " open" : "")}>
         <div className="brand">
-          <div className="logo">360</div>
+          <img className="mark" src="/mining360-mark.png" alt="Mining 360" />
           <div className="brand-text">
             <div className="brand-name">Biz Sales 360</div>
             <div className="brand-sub">{db.settings.company || "Receivables & billing"}</div>

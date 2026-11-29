@@ -10,6 +10,7 @@ import { VERDICT_CLASS } from "@/components/OrderCost";
 import { Badge, IconBtn, PageTop, statusLabel } from "@/components/ui";
 import { moneyR, short } from "@/lib/calc";
 import type { Order } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { o: Order; e: ReturnType<ReturnType<typeof useDb>["calc"]["orderEcon"]>; client: string; team: number; received: number };
 const running = (s: string) => s === "In Progress" || s === "Submitted";
@@ -30,7 +31,7 @@ export default function ProjectsPage() {
       })),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     const blocked = list.filter(({ o }) => db.invoices.some((i) => i.orderId === o.id));

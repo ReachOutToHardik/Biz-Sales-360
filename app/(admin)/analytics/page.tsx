@@ -8,6 +8,7 @@ import { DateRange, presetRange, type Range } from "@/components/DateRange";
 import { WorkInsights } from "@/components/WorkInsights";
 import { FilterSelect, PageTop } from "@/components/ui";
 import { moneyR, short } from "@/lib/calc";
+import { PageSkeleton } from "@/components/Skeleton";
 
 /** Owner's view of the team: hours, labour cost and spend, for any date range. */
 export default function AnalyticsPage() {
@@ -16,7 +17,7 @@ export default function AnalyticsPage() {
   const [range, setRange] = useState<Range>(() => presetRange("month"));
   const [project, setProject] = useState("");
   const [client, setClient] = useState("");
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton kind="dashboard" />;
 
   const orders = db.orders
     .filter((o) => o.status !== "Cancelled")

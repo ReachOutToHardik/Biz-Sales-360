@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sessionFrom, staffAllowed, type Session } from "@/lib/auth";
-import { shiftDay, today, uid } from "@/lib/calc";
+import { pad, shiftDay, today, uid } from "@/lib/calc";
 import { mutateDb, readDb } from "@/lib/store";
 import type { Db, WorkLog } from "@/lib/types";
 
@@ -45,9 +45,11 @@ function view(db: Db, s: Session & { staffId: string }) {
     me: { id: me.id, name: me.name, role: me.role },
     settings,
     orders: db.orders
-      .filter((o) => o.status !== "Cancelled")
       .map((o) => ({ id: o.id, no: o.no, material: o.material, site: o.site, client: client(o.clientId), status: o.status, date: o.date, team: o.team ?? [] })),
     staff: db.staff.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, role: p.role })),
+    // Names only, so the manager can pick the client when starting a project
+    clients: db.clients.map((c) => ({ id: c.id, name: c.name, gstin: c.gstin })).sort((a, b) => a.name.localeCompare(b.name)),
+    us: { name: db.settings.company, gstin: db.settings.gstin, phone: db.settings.phone, email: db.settings.email },
     logs: db.workLogs.filter((w) => w.date >= since).map(log),
     // All-time hours per order and per person on each order (the logs above only go back ~13 months)
     totals: db.workLogs.reduce(
@@ -80,7 +82,14 @@ export async function GET(req: Request) {
   return NextResponse.json(view(w.db, w.s));
 }
 
-type Body = { action?: string; id?: string; orderId?: string; date?: string; hours?: number; task?: string; notes?: string; status?: string; team?: string[] };
+type NewProject = {
+  clientId?: string;
+  newClient?: { name?: string; contact?: string; phone?: string; email?: string; gstin?: string; city?: string; address?: string };
+  service?: string; site?: string; date?: string; target?: string; fee?: number; notes?: string; team?: string[];
+};
+type Body = { action?: string; id?: string; orderId?: string; date?: string; hours?: number; task?: string; notes?: string; status?: string; team?: string[]; project?: NewProject };
+const isDay = (d?: string) => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d);
+const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
 export async function POST(req: Request) {
   const w = await who(req);
@@ -89,6 +98,7 @@ export async function POST(req: Request) {
   const { s } = w;
   const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
 
+  let created = "";
   try {
     await mutateDb((db) => {
       const me = db.staff.find((p) => p.id === s.staffId)!;
@@ -125,6 +135,46 @@ export async function POST(req: Request) {
         return;
       }
 
+      // Project manager starts a new project (from a client PO or by hand)
+      if (s.role === "manager" && b.action === "createProject") {
+        const p = b.project ?? {};
+        const service = cut(p.service, 200);
+        if (!service) throw new Error("Say what the project is (service)");
+        let clientId = cut(p.clientId, 60);
+        if (clientId) {
+          if (!db.clients.some((c) => c.id === clientId)) throw new Error("Client not found");
+        } else {
+          const name = cut(p.newClient?.name, 160);
+          if (!name) throw new Error("Pick a client or type a new client's name");
+          const same = db.clients.find((c) => c.name.toLowerCase() === name.toLowerCase());
+          clientId = same?.id ?? uid();
+          if (!same) {
+            const n = p.newClient ?? {};
+            db.clients.push({ id: clientId, name, contact: cut(n.contact, 80), phone: cut(n.phone, 40), email: cut(n.email, 120), gstin: cut(n.gstin, 20).toUpperCase(), city: cut(n.city, 80), address: cut(n.address, 300), creditDays: db.settings.creditDays });
+          }
+        }
+        const fee = Math.max(0, Number(p.fee) || 0);
+        const ok = new Set(db.staff.filter((x) => x.active).map((x) => x.id));
+        const id = uid();
+        db.orders.push({
+          id,
+          no: db.settings.ordPrefix + pad(db.settings.nextOrd),
+          date: isDay(p.date) ? p.date! : today(),
+          clientId,
+          material: service,
+          site: cut(p.site, 200),
+          qty: 1,
+          rate: fee,
+          status: "Pending",
+          delivery: isDay(p.target) ? p.target : undefined,
+          notes: cut(p.notes, 4000),
+          team: [...new Set((p.team ?? []).filter((x) => ok.has(x)))],
+        });
+        db.settings.nextOrd++;
+        created = id;
+        return;
+      }
+
       if (s.role === "manager" && b.action === "assign") {
         const order = db.orders.find((o) => o.id === b.orderId);
         if (!order) throw new Error("Order not found");
@@ -138,5 +188,5 @@ export async function POST(req: Request) {
   } catch (e) {
     return bad((e as Error).message);
   }
-  return NextResponse.json(view(await readDb(), s));
+  return NextResponse.json({ ...view(await readDb(), s), ...(created ? { created } : {}) });
 }

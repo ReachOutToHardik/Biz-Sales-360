@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Browsers request /favicon.ico on their own; serve the app icon there too.
   async rewrites() {
-    return [{ source: "/favicon.ico", destination: "/icon.svg" }];
+    return [{ source: "/favicon.ico", destination: "/mining360-mark.png" }];
   },
 };
 

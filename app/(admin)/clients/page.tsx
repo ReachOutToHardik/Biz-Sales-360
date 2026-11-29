@@ -10,6 +10,7 @@ import { IconBtn, PageTop } from "@/components/ui";
 import { short } from "@/lib/calc";
 import { statementPdf } from "@/lib/pdf";
 import type { Client } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { c: Client; st: { count: number; billed: number; paid: number; bal: number; overdue: number; pct: number }; projects: number; running: number; last: string };
 
@@ -33,7 +34,7 @@ export default function ClientsPage() {
       }),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     const busy = list.filter(({ c }) => db.invoices.some((i) => i.clientId === c.id) || db.orders.some((o) => o.clientId === c.id));

@@ -4,12 +4,13 @@ import { useParams } from "next/navigation";
 import { useDb } from "@/components/DbProvider";
 import { useDialogs } from "@/components/Dialogs";
 import OrderCost from "@/components/OrderCost";
+import { PageSkeleton } from "@/components/Skeleton";
 
 export default function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const { loaded } = useDb();
   const { open, dialog } = useDialogs();
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton kind="detail" />;
   return (
     <>
       <OrderCost

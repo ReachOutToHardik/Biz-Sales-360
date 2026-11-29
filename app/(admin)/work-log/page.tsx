@@ -9,6 +9,7 @@ import { ask, toast } from "@/components/Notify";
 import { IconBtn, PageTop } from "@/components/ui";
 import { r2 } from "@/lib/calc";
 import { REPORT_STATUS, type WorkLog } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { w: WorkLog; person: string; role: string; project: string; projectId: string; client: string; cost: number; by: string; time: string };
 const BY: Record<string, string> = { team: "Daily report", manager: "Office", auto: "Filled by office" };
@@ -38,7 +39,7 @@ export default function TimesheetsPage() {
       }),
     [db, calc],
   );
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     if (!(await ask({ title: list.length === 1 ? "Delete this entry?" : `Delete ${list.length} entries?`, message: "Their hours and cost will be removed from the projects.", confirmText: "Delete", danger: true }))) return;

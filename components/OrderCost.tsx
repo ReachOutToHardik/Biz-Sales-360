@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useDb } from "./DbProvider";
 import { useDialogs } from "./Dialogs";
+import { ProjectDocs } from "./ProjectDocs";
 import { invoicePdf } from "@/lib/pdf";
 import { Icon } from "./icons";
 import { ask, toast } from "./Notify";
@@ -40,7 +41,8 @@ export default function OrderCost({
 }) {
   const { db, calc, update } = useDb();
   const { open, dialog } = useDialogs();
-  const [tab, setTab] = useState<"overview" | "team" | "labour" | "expenses" | "invoices">("overview");
+  const [tab, setTab] = useState<"overview" | "team" | "labour" | "expenses" | "invoices" | "docs">("overview");
+  const [docCount, setDocCount] = useState<number | null>(null);
   const o = db.orders.find((x) => x.id === orderId);
   if (!o)
     return (
@@ -154,6 +156,7 @@ export default function OrderCost({
           <button className={tab === "labour" ? "on" : ""} onClick={() => setTab("labour")}>Daily reports <span className="count">{logs.length}</span></button>
           <button className={tab === "expenses" ? "on" : ""} onClick={() => setTab("expenses")}>Expenses <span className="count">{exps.length}</span></button>
           <button className={tab === "invoices" ? "on" : ""} onClick={() => setTab("invoices")}>Invoices <span className="count">{invoices.length}</span></button>
+          <button className={tab === "docs" ? "on" : ""} onClick={() => setTab("docs")}>Documents{docCount !== null && <span className="count">{docCount}</span>}</button>
         </div>
       </div>
 
@@ -206,7 +209,9 @@ export default function OrderCost({
         </>
       )}
 
-      {tab !== "overview" && (
+      {tab === "docs" && <ProjectDocs orderId={o.id} onCount={setDocCount} />}
+
+      {tab !== "overview" && tab !== "docs" && (
       <div className="panel st-table">
         {tab === "team" && (
           <div className="filterbar">

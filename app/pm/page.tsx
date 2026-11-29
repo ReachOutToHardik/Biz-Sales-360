@@ -4,10 +4,12 @@ import { useState } from "react";
 import AuthGate from "@/components/AuthGate";
 import { Icon } from "@/components/icons";
 import { PmDashboard, PmProject } from "@/components/PmDashboard";
+import { NewProjectPm } from "@/components/NewProjectPm";
 import { PortalShell, usePortal, type PortalData, type PortalOrder } from "@/components/Portal";
 import { Badge, Empty, FilterBar, FilterSelect, Modal } from "@/components/ui";
 import { fmtDate, shiftDay, today, weekStart } from "@/lib/calc";
 import { REPORT_STATUS } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Tab = "dashboard" | "orders" | "people" | "reports";
 const isActive = (s: string) => s !== "Completed" && s !== "Cancelled";
@@ -21,12 +23,13 @@ function Pm() {
   const [tab, setTab] = useState<Tab>("dashboard");
   const [project, setProject] = useState("");
   const [q, setQ] = useState("");
-  const [show, setShow] = useState("active");
+  const [show, setShow] = useState("all");
   const [person, setPerson] = useState("");
   const [period, setPeriod] = useState("7");
   const [assigning, setAssigning] = useState<PortalOrder | null>(null);
+  const [creating, setCreating] = useState(false);
 
-  if (!data) return <div className="empty" style={{ paddingTop: 80 }}>Loading…</div>;
+  if (!data) return <div className="portal-boot"><PageSkeleton kind="portal" /></div>;
   const { me, orders, logs, settings } = data;
   const staff = data.staff ?? [];
   const day = today();
@@ -70,7 +73,7 @@ function Pm() {
   const pickTab = (t: Tab) => {
     setProject("");
     setTab(t);
-    setShow(t === "orders" ? "active" : "all");
+    setShow("all");
   };
 
   return (
@@ -84,12 +87,13 @@ function Pm() {
           <h2>Projects</h2>
           <p>Choose who works on each project and follow their daily reports.</p>
         </div>
+        <button className="btn" onClick={() => setCreating(true)}><Icon name="plus" size={16} /> New project</button>
       </div>
 
       <div className="toolbar">
         <div className="tabs">
           <button className={tab === "dashboard" ? "on" : ""} onClick={() => pickTab("dashboard")}>Dashboard</button>
-          <button className={tab === "orders" ? "on" : ""} onClick={() => pickTab("orders")}>Projects <span className="count">{active.length}</span></button>
+          <button className={tab === "orders" ? "on" : ""} onClick={() => pickTab("orders")}>Projects <span className="count">{orders.length}</span></button>
           <button className={tab === "people" ? "on" : ""} onClick={() => pickTab("people")}>People <span className="count">{staff.length}</span></button>
           <button className={tab === "reports" ? "on" : ""} onClick={() => pickTab("reports")}>Daily reports</button>
         </div>
@@ -109,7 +113,7 @@ function Pm() {
       {tab === "orders" && (
         <div className="panel">
           <FilterBar q={q} onQ={setQ} placeholder="Search project, client, service, site" count={orderRows.length} noun="projects">
-            <FilterSelect label="Show" value={show} onChange={setShow} options={[["active", "Running projects"], ["unstaffed", "No team yet"], ["all", "All projects"]]} />
+            <FilterSelect label="Show" value={show} onChange={setShow} options={[["active", `Open (${active.length})`], ["unstaffed", "No team yet"], ["all", `All (${orders.length})`]]} />
             <FilterSelect label="Person" value={person} onChange={setPerson} options={[["", "Anyone"], ...staff.map((p) => [p.id, p.name] as [string, string])]} />
           </FilterBar>
           <div className="tablewrap">
@@ -222,7 +226,8 @@ function Pm() {
       </>
       )}
 
-      {assigning && <AssignModal order={assigning} staff={staff} onClose={() => setAssigning(null)} onSave={(team) => send({ action: "assign", orderId: assigning.id, team })} />}
+      {assigning && <AssignModal order={assigning} staff={staff} onClose={() => setAssigning(null)} onSave={async (team) => !!(await send({ action: "assign", orderId: assigning.id, team }))} />}
+      {creating && <NewProjectPm data={data} send={send} onClose={() => setCreating(false)} onCreated={(id) => setProject(id)} />}
     </PortalShell>
   );
 }

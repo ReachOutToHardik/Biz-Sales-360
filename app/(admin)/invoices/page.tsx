@@ -9,6 +9,7 @@ import { Badge, IconBtn, PageTop } from "@/components/ui";
 import { invoicePdf } from "@/lib/pdf";
 import { invTotal, today } from "@/lib/calc";
 import type { Invoice } from "@/lib/types";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type Row = { i: Invoice; client: string; project: string; total: number; paid: number; bal: number; status: string; late: number };
 
@@ -32,7 +33,7 @@ export default function InvoicesPage() {
       };
     });
   }, [db, calc]);
-  if (!loaded) return <div className="empty">Loading…</div>;
+  if (!loaded) return <PageSkeleton />;
 
   const del = async (list: Row[]) => {
     const ids = new Set(list.map((r) => r.i.id));
