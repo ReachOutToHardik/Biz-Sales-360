@@ -9,6 +9,7 @@ import { fmtDate, shiftDay, today, weekStart } from "@/lib/calc";
 import { REPORT_STATUS, REPORT_TASKS } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
 import { DateInput } from "@/components/DateInput";
+import { PickOrType } from "@/components/PickOrType";
 
 const QUICK_HOURS = [1, 2, 4, 8];
 const BACKDATE_DAYS = 14;
@@ -75,8 +76,7 @@ function DailyReport() {
       <div className="row2">
         <div>
           <label>Task</label>
-          <input list="report-tasks" value={task} onChange={(e) => setTask(e.target.value)} placeholder="Pick or type, e.g. Site visit" maxLength={60} />
-          <datalist id="report-tasks">{REPORT_TASKS.map((t) => <option key={t} value={t} />)}</datalist>
+          <PickOrType value={task} onChange={setTask} options={REPORT_TASKS} placeholder="— Select type of work —" otherLabel="Something else (type it)…" maxLength={60} />
         </div>
         <div>
           <label>Status</label>

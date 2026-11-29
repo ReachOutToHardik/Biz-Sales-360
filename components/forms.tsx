@@ -10,6 +10,7 @@ import { ask, toast } from "./Notify";
 import { addDays, fmtDate, hourlyFromMonthly, invBase, invTax, invTotal, money, pad, r2, today, uid, workingDays } from "@/lib/calc";
 import { EXPENSE_TYPES, ORDER_STATUSES, PAYMENT_MODES, STAFF_ROLES, type Client, type Expense, type Invoice, type Order, type Payment, type Staff, type WorkLog } from "@/lib/types";
 import { DateInput } from "./DateInput";
+import { PickOrType } from "./PickOrType";
 
 type Close = () => void;
 
@@ -436,8 +437,7 @@ export function StaffForm({ staff, onClose }: { staff?: Staff; onClose: Close })
       <div className="grid2">
         <Field label="Name" req><input autoFocus {...bind("name")} /></Field>
         <Field label="Role" req>
-          <input list="roles" {...bind("role")} />
-          <datalist id="roles">{STAFF_ROLES.map((r) => <option key={r} value={r} />)}</datalist>
+          <PickOrType value={v.role} onChange={(x) => set("role", x)} options={[...STAFF_ROLES, ...db.staff.map((p) => p.role)].sort()} placeholder="— Select role —" otherLabel="Other role (type it)…" />
         </Field>
         <Field label="Monthly cost to us (₹)">
           <input type="number" step="any" {...bind("monthly")} placeholder="Salary + PF + food + stay" />
@@ -615,9 +615,8 @@ export function ExpenseForm({ expense, forOrderId, onClose }: { expense?: Expens
             {orders.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </Field>
-        <Field label="Type (pick or type your own)" req>
-          <input list="expense-types" {...bind("category")} />
-          <datalist id="expense-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
+        <Field label="Type" req>
+          <PickOrType value={v.category} onChange={(x) => set("category", x)} options={types} placeholder="— Select type —" otherLabel="Other type (type it)…" />
         </Field>
         <Field label="Date" req><DateInput {...bind("date")} clearable={false} /></Field>
 

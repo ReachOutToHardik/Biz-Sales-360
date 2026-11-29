@@ -1683,3 +1683,8 @@ html:not([data-buttons="dark"]):not([data-buttons="accent"]) .btn:not(.ghost):no
 .docv-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #e5e7eb; font-size: 13.5px; }
 .docv-loading .ll-track { stroke: rgba(255, 255, 255, .18); }
 .docv-loading .ll-logo { background: #fff; border-radius: 50%; padding: 4px; }
+
+/* Dropdown with "Other…": typing mode */
+.pot { display: flex; align-items: center; gap: 10px; }
+.pot input { flex: 1; min-width: 0; }
+.pot-back { font-size: 12.5px; white-space: nowrap; color: var(--brand); text-decoration: none; }
