@@ -8,6 +8,7 @@ import { PortalShell, usePortal, type PortalLog } from "@/components/Portal";
 import { fmtDate, shiftDay, today, weekStart } from "@/lib/calc";
 import { REPORT_STATUS, REPORT_TASKS } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { DateInput } from "@/components/DateInput";
 
 const QUICK_HOURS = [1, 2, 4, 8];
 const BACKDATE_DAYS = 14;
@@ -111,7 +112,7 @@ function DailyReport() {
         </div>
         <div className="daynav">
           <button className="icon-btn" aria-label="Previous day" disabled={day <= minDay} onClick={() => setDay(shiftDay(day, -1))}><Icon name="chevronL" /></button>
-          <input type="date" value={day} min={minDay} max={today()} onChange={(e) => e.target.value && setDay(e.target.value)} aria-label="Day" />
+          <DateInput value={day} min={minDay} max={today()} clearable={false} onChange={(e) => e.target.value && setDay(e.target.value)} />
           <button className="icon-btn" aria-label="Next day" disabled={isToday} onClick={() => setDay(shiftDay(day, 1))}><Icon name="chevronR" /></button>
           {!isToday && <button className="btn ghost sm" onClick={() => setDay(today())}>Today</button>}
         </div>

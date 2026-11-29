@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     const path = String(b.path ?? "");
     if (!/^projects\/[\w-]+\/[^/]+$/.test(path)) throw new Error("Unknown file");
     if (b.action === "open") {
-      const { data, error } = await store.createSignedUrl(path, 60 * 10);
+      const { data, error } = await store.createSignedUrl(path, 120); // 2 minutes: only long enough to load it
       if (error) throw new Error(error.message);
       return NextResponse.json({ url: data.signedUrl });
     }

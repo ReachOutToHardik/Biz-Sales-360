@@ -20,7 +20,9 @@ export function short(n: number) {
 }
 export const qtyFmt =(n: unknown) => (Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 3 });
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Today's date in India (YYYY-MM-DD), the same on the server and in any browser. */
+const IST = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+export const today = () => IST.format(new Date());
 export const addDays = (d: string, n: number) => {
   const x = new Date(d);
   x.setDate(x.getDate() + (Number(n) || 0));

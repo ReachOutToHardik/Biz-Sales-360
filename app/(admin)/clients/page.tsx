@@ -7,10 +7,11 @@ import { useDialogs } from "@/components/Dialogs";
 import { DataTable, type Col } from "@/components/DataTable";
 import { ask, toast } from "@/components/Notify";
 import { IconBtn, PageTop } from "@/components/ui";
-import { short } from "@/lib/calc";
+import { moneyR } from "@/lib/calc";
 import { statementPdf } from "@/lib/pdf";
 import type { Client } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { Icon } from "@/components/icons";
 
 type Row = { c: Client; st: { count: number; billed: number; paid: number; bal: number; overdue: number; pct: number }; projects: number; running: number; last: string };
 
@@ -57,7 +58,7 @@ export default function ClientsPage() {
     { key: "billed", label: "Billed", get: (r) => r.st.billed, type: "money", total: true },
     { key: "paid", label: "Received", get: (r) => r.st.paid, type: "money", total: true, hidden: true },
     { key: "bal", label: "Outstanding", get: (r) => Math.max(0, r.st.bal), type: "money", total: true },
-    { key: "overdue", label: "Overdue", get: (r) => r.st.overdue, type: "money", total: true, render: (r) => (r.st.overdue > 0.5 ? <b className="neg">{short(r.st.overdue)}</b> : <span className="muted">—</span>) },
+    { key: "overdue", label: "Overdue", get: (r) => r.st.overdue, type: "money", total: true, render: (r) => (r.st.overdue > 0.5 ? <b className="neg">{moneyR(r.st.overdue)}</b> : <span className="muted">—</span>) },
     {
       key: "pct", label: "Collected", get: (r) => Math.round(r.st.pct), type: "number",
       render: (r) => (r.st.billed ? <span className="cell-prog"><span className="mini-prog"><i style={{ width: `${r.st.pct}%` }} /></span><small>{Math.round(r.st.pct)}%</small></span> : <span className="muted">—</span>),
@@ -69,7 +70,7 @@ export default function ClientsPage() {
 
   return (
     <>
-      <PageTop title="Clients" sub="Who we work for, what they owe, and how they pay." action={<button className="btn" onClick={() => open.client()}>+ Add client</button>} />
+      <PageTop title="Clients" sub="Who we work for, what they owe, and how they pay." action={<button className="btn" onClick={() => open.client()}><Icon name="plus" size={16} /> Add client</button>} />
       <DataTable
         id="clients"
         title="Clients"

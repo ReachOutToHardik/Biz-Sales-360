@@ -80,7 +80,7 @@ export default function Sidebar() {
           <Icon name="user" />
           <span className="lbl">Log out</span>
         </button>
-        <button className="collapse-row" onClick={toggle} title={collapsed ? "Expand menu" : "Collapse menu"} aria-label={collapsed ? "Expand menu" : "Collapse menu"}>
+        <button className="collapse-row toggle" onClick={toggle} title={collapsed ? "Expand menu" : "Collapse menu"} aria-label={collapsed ? "Expand menu" : "Collapse menu"}>
           <Icon name="chevrons" />
           <span className="lbl">Collapse</span>
         </button>

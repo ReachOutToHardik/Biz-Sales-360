@@ -236,7 +236,7 @@ export function DataTable<T>({
           <button className={"dt-btn" + (filters.length ? " on" : "")} onClick={() => { setPop(pop === "filter" ? "" : "filter"); setEditing(""); }}>
             <Icon name="filter" size={15} /> Filter{filters.length ? ` · ${filters.length}` : ""}
           </button>
-          <Pop open={pop === "filter"} onClose={() => setPop("")} width={300}>
+          <Pop open={pop === "filter"} onClose={() => setPop("")} width={300} align="right">
             {!editing ? (
               <div className="dt-menu">
                 <div className="dt-menu-h">Filter by</div>
@@ -284,7 +284,7 @@ export function DataTable<T>({
 
         <div className="dt-rel">
           <button className="dt-btn" onClick={() => setPop(pop === "cols" ? "" : "cols")}><Icon name="columns" size={15} /> Columns</button>
-          <Pop open={pop === "cols"} onClose={() => setPop("")} width={240}>
+          <Pop open={pop === "cols"} onClose={() => setPop("")} width={240} align="right">
             <div className="dt-menu">
               <div className="dt-menu-h">Show columns</div>
               {columns.map((c) => (

@@ -9,6 +9,7 @@ import { Field, Modal, statusLabel } from "./ui";
 import { ask, toast } from "./Notify";
 import { addDays, fmtDate, hourlyFromMonthly, invBase, invTax, invTotal, money, pad, r2, today, uid, workingDays } from "@/lib/calc";
 import { EXPENSE_TYPES, ORDER_STATUSES, PAYMENT_MODES, STAFF_ROLES, type Client, type Expense, type Invoice, type Order, type Payment, type Staff, type WorkLog } from "@/lib/types";
+import { DateInput } from "./DateInput";
 
 type Close = () => void;
 
@@ -165,7 +166,7 @@ export function OrderForm({ order, onClose }: { order?: Order; onClose: Close })
       {!order && <ImportDoc us={{ name: db.settings.company, gstin: db.settings.gstin, phone: db.settings.phone, email: db.settings.email }} onRead={fromDoc} />}
       <div className="grid2">
         <Field label="Project no." req><input {...bind("no")} /></Field>
-        <Field label="Start date" req><input type="date" {...bind("date")} /></Field>
+        <Field label="Start date" req><DateInput {...bind("date")} clearable={false} /></Field>
         <Field label="Client" req full>
           <select {...bind("clientId")}>
             <option value="">— Select client —</option>
@@ -193,7 +194,7 @@ export function OrderForm({ order, onClose }: { order?: Order; onClose: Close })
         <Field label="Status">
           <select {...bind("status")}>{ORDER_STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}</select>
         </Field>
-        <Field label="Target date"><input type="date" {...bind("delivery")} /></Field>
+        <Field label="Target date"><DateInput {...bind("delivery")} /></Field>
         <Field label="Notes (client PO, payment terms, scope)" full><textarea rows={5} {...bind("notes")} /></Field>
         <div className="calc">
           Project fee (before GST): <b>{money(r2((Number(v.qty) || 0) * (Number(v.rate) || 0)))}</b>
@@ -266,7 +267,7 @@ export function InvoiceForm({ invoice, fromOrderId, onClose }: { invoice?: Invoi
     <Modal title={invoice ? "Edit Invoice" : "New Invoice"} onClose={onClose} footer={<Footer onClose={onClose} onSave={save} />}>
       <div className="grid2">
         <Field label="Invoice no." req><input {...bind("no")} /></Field>
-        <Field label="Invoice date" req><input type="date" value={v.date} onChange={(e) => pickDate(e.target.value)} /></Field>
+        <Field label="Invoice date" req><DateInput value={v.date} clearable={false} onChange={(e) => pickDate(e.target.value)} /></Field>
         <Field label="Client" req>
           <select value={v.clientId} onChange={(e) => pickClient(e.target.value)}>
             <option value="">— Select client —</option>
@@ -292,7 +293,7 @@ export function InvoiceForm({ invoice, fromOrderId, onClose }: { invoice?: Invoi
         <Field label={`Rate per ${unit} (₹)`} req><input type="number" step="any" {...bind("rate")} /></Field>
         <Field label="GST %"><input type="number" step="any" {...bind("gst")} /></Field>
         <Field label="Other charges (freight, royalty etc.) ₹"><input type="number" step="any" {...bind("other")} /></Field>
-        <Field label="Payment due date"><input type="date" {...bind("due")} /></Field>
+        <Field label="Payment due date"><DateInput {...bind("due")} /></Field>
         <Field label="Notes"><textarea {...bind("notes")} /></Field>
         <div className="calc">
           Taxable <b>{money(invBase(amounts))}</b> + GST <b>{money(invTax(amounts))}</b> + Other <b>{money(amounts.other)}</b> = Invoice total{" "}
@@ -377,7 +378,7 @@ export function PaymentForm({ payment, forInvoiceId, onClose }: { payment?: Paym
             ))}
           </select>
         </Field>
-        <Field label="Payment date" req><input type="date" {...bind("date")} /></Field>
+        <Field label="Payment date" req><DateInput {...bind("date")} clearable={false} /></Field>
         <Field label="Amount received (₹)" req><input type="number" step="any" {...bind("amount")} /></Field>
         <Field label="Mode">
           <select {...bind("mode")}>{PAYMENT_MODES.map((m) => <option key={m}>{m}</option>)}</select>
@@ -542,7 +543,7 @@ export function WorkLogForm({ log, forOrderId, onClose }: { log?: WorkLog; forOr
             })()}
           </select>
         </Field>
-        <Field label="Date" req><input type="date" {...bind("date")} /></Field>
+        <Field label="Date" req><DateInput {...bind("date")} clearable={false} /></Field>
         <Field label="Hours worked (a day, or total for a week/month)" req><input type="number" step="0.5" min="0" {...bind("hours")} /></Field>
         <Field label="Cost per hour (₹)" req><input type="number" step="any" {...bind("rate")} /></Field>
         <Field label="Work done / notes" full><input {...bind("notes")} placeholder="e.g. Drone survey of lease area, day 2" /></Field>
@@ -618,7 +619,7 @@ export function ExpenseForm({ expense, forOrderId, onClose }: { expense?: Expens
           <input list="expense-types" {...bind("category")} />
           <datalist id="expense-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
         </Field>
-        <Field label="Date" req><input type="date" {...bind("date")} /></Field>
+        <Field label="Date" req><DateInput {...bind("date")} clearable={false} /></Field>
 
         <div className="f full">
           <label>Who is it for?</label>

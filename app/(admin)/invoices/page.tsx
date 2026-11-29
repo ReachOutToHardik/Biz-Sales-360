@@ -7,9 +7,10 @@ import { DataTable, type Col } from "@/components/DataTable";
 import { ask, toast } from "@/components/Notify";
 import { Badge, IconBtn, PageTop } from "@/components/ui";
 import { invoicePdf } from "@/lib/pdf";
-import { invTotal, today } from "@/lib/calc";
+import { invTotal, moneyR, today } from "@/lib/calc";
 import type { Invoice } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { Icon } from "@/components/icons";
 
 type Row = { i: Invoice; client: string; project: string; total: number; paid: number; bal: number; status: string; late: number };
 
@@ -55,7 +56,7 @@ export default function InvoicesPage() {
     { key: "taxable", label: "Before GST", get: (r) => r.i.qty * r.i.rate, type: "money", total: true, hidden: true },
     { key: "total", label: "Amount", get: (r) => r.total, type: "money", total: true },
     { key: "paid", label: "Received", get: (r) => r.paid, type: "money", total: true },
-    { key: "bal", label: "Balance", get: (r) => r.bal, type: "money", total: true, render: (r) => (r.bal > 0.5 ? <b>{r.bal.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })}</b> : <span className="muted">—</span>) },
+    { key: "bal", label: "Balance", get: (r) => r.bal, type: "money", total: true, render: (r) => (r.bal > 0.5 ? <b>{moneyR(r.bal)}</b> : <span className="muted">—</span>) },
     { key: "late", label: "Days late", get: (r) => r.late, type: "number", hidden: true },
     { key: "ref", label: "Client PO / WO", get: (r) => r.i.vehicle, hidden: true },
     { key: "status", label: "Status", get: (r) => r.status, pick: true, render: (r) => <Badge s={r.status} /> },
@@ -63,7 +64,7 @@ export default function InvoicesPage() {
 
   return (
     <>
-      <PageTop title="Invoices" sub="Everything we have billed, what came in and what is still due." action={<button className="btn" onClick={() => open.invoice()}>+ New invoice</button>} />
+      <PageTop title="Invoices" sub="Everything we have billed, what came in and what is still due." action={<button className="btn" onClick={() => open.invoice()}><Icon name="plus" size={16} /> New invoice</button>} />
       <DataTable
         id="invoices"
         title="Invoices"

@@ -9,6 +9,7 @@ import { VERDICT_CLASS } from "./OrderCost";
 import { Badge, Empty, IconBtn } from "./ui";
 import { invoicePdf, statementPdf } from "@/lib/pdf";
 import { fmtDate, invTotal, money, moneyR, r2, today } from "@/lib/calc";
+import { DateRange, presetRange, type Range } from "./DateRange";
 
 const drcr = (n: number) => (Math.abs(n) < 0.005 ? money(0) : `${money(Math.abs(n))} ${n > 0 ? "Dr" : "Cr"}`);
 
@@ -30,8 +31,10 @@ export default function Statement({ clientId, onCollect, onEdit }: { clientId: s
   const { open, dialog } = useDialogs();
   const [tab, setTab] = useState<"invoices" | "ledger" | "orders">("invoices");
   const [openOnly, setOpenOnly] = useState(false);
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  // Ledger period: "All time" means no limit
+  const [range, setRange] = useState<Range>(() => presetRange("all"));
+  const from = range.key === "all" ? "" : range.from;
+  const to = range.key === "all" ? "" : range.to;
   const c = db.clients.find((x) => x.id === clientId);
   if (!c)
     return (
@@ -79,13 +82,26 @@ export default function Statement({ clientId, onCollect, onEdit }: { clientId: s
         </div>
       </div>
 
-      <div className="st-sum3">
-        <div><span className="k">Billed</span><span className="v">{moneyR(st.billed)}</span></div>
-        <div><span className="k">Received</span><span className="v ok">{moneyR(st.paid)}</span><span className="s">{st.pct.toFixed(0)}% collected</span></div>
-        <div>
+      <div className="hero-kpis">
+        <div className="hk">
+          <span className="k">Billed</span>
+          <span className="v">{moneyR(st.billed)}</span>
+          <span className="s">{invoices.length} invoice{invoices.length === 1 ? "" : "s"}</span>
+        </div>
+        <div className="hk">
+          <span className="k">Received</span>
+          <span className="v ok">{moneyR(st.paid)}</span>
+          <span className="s"><span className="mini-prog"><i style={{ width: `${Math.min(100, st.pct)}%` }} /></span> {st.pct.toFixed(0)}% collected</span>
+        </div>
+        <div className="hk">
           <span className="k">Balance due</span>
-          <span className="v">{moneyR(Math.max(0, st.bal))}</span>
-          {st.overdue > 0.5 && <span className="s bad">{moneyR(st.overdue)} overdue</span>}
+          <span className={"v " + (st.bal > 0.5 ? "" : "ok")}>{moneyR(Math.max(0, st.bal))}</span>
+          <span className="s">{st.overdue > 0.5 ? <span className="late">{moneyR(st.overdue)} overdue</span> : st.bal > 0.5 ? "nothing overdue" : "all settled"}</span>
+        </div>
+        <div className="hk">
+          <span className="k">Projects</span>
+          <span className="v">{orders.length}</span>
+          <span className="s">{orders.filter((o) => o.status !== "Completed" && o.status !== "Cancelled").length} open · fee {moneyR(orders.filter((o) => o.status !== "Cancelled").reduce((t, o) => t + o.qty * o.rate, 0))}</span>
         </div>
       </div>
 
@@ -100,12 +116,7 @@ export default function Statement({ clientId, onCollect, onEdit }: { clientId: s
             <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} /> Unpaid only
           </label>
         ) : tab === "ledger" ? (
-          <div className="period dates" style={{ marginLeft: "auto" }}>
-            <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} aria-label="From date" />
-            <span className="muted">to</span>
-            <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="To date" />
-            {(from || to) && <button className="x" title="Clear dates" onClick={() => { setFrom(""); setTo(""); }}>×</button>}
-          </div>
+          <div style={{ marginLeft: "auto" }}><DateRange value={range} onChange={setRange} align="right" /></div>
         ) : null}
       </div>
 

@@ -57,6 +57,11 @@ export function AppearanceSettings() {
         </section>
 
         <section>
+          <div className="ap-label"><b>Main buttons</b><span>“Save”, “+ New” and other main buttons</span></div>
+          <Seg k="buttons" options={[["soft", "Light accent", "Standard"], ["accent", "Solid accent"], ["dark", "Dark"]]} />
+        </section>
+
+        <section>
           <div className="ap-label"><b>Open on</b><span>The page you see after logging in</span></div>
           <Seg k="start" options={[["/", "Home"], ["/orders", "Projects"], ["/invoices", "Invoices"], ["/clients", "Clients"]]} />
         </section>

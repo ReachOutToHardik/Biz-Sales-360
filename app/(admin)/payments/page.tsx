@@ -9,6 +9,7 @@ import { IconBtn, PageTop } from "@/components/ui";
 import { money } from "@/lib/calc";
 import type { Payment } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { Icon } from "@/components/icons";
 
 type Row = { p: Payment; client: string; clientId: string; inv: string; project: string; tds: boolean };
 
@@ -47,7 +48,7 @@ export default function PaymentsPage() {
 
   return (
     <>
-      <PageTop title="Payments" sub="Money received against invoices, including TDS the client deducted." action={<button className="btn" onClick={() => open.payment()}>+ Record payment</button>} />
+      <PageTop title="Payments" sub="Money received against invoices, including TDS the client deducted." action={<button className="btn" onClick={() => open.payment()}><Icon name="plus" size={16} /> Record payment</button>} />
       <DataTable
         id="payments"
         title="Payments received"

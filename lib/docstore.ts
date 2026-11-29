@@ -15,14 +15,9 @@ export async function uploadDoc(orderId: string, file: File) {
   return j.path as string;
 }
 
+/** Opens the document in our own viewer page (the storage address never shows in the browser bar). */
 export async function openDoc(path: string) {
-  // Open the tab first (pop-up blockers allow it only straight after a click), then point it at the file
-  const tab = window.open("", "_blank");
-  const r = await fetch("/api/docs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open", path }) });
-  const j = await r.json();
-  if (!r.ok) { tab?.close(); throw new Error(j.error || "Could not open the file"); }
-  if (tab) tab.location.href = j.url;
-  else window.location.href = j.url;
+  window.open(`/doc?path=${encodeURIComponent(path)}`, "_blank", "noopener");
 }
 
 export async function deleteDoc(path: string) {

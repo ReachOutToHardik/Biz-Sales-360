@@ -8,9 +8,10 @@ import { DataTable, type Col } from "@/components/DataTable";
 import { ask, toast } from "@/components/Notify";
 import { VERDICT_CLASS } from "@/components/OrderCost";
 import { Badge, IconBtn, PageTop, statusLabel } from "@/components/ui";
-import { moneyR, short } from "@/lib/calc";
+import { moneyR } from "@/lib/calc";
 import type { Order } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { Icon } from "@/components/icons";
 
 type Row = { o: Order; e: ReturnType<ReturnType<typeof useDb>["calc"]["orderEcon"]>; client: string; team: number; received: number };
 const running = (s: string) => s === "In Progress" || s === "Submitted";
@@ -64,7 +65,7 @@ export default function ProjectsPage() {
       key: "billed", label: "Billed", get: (r) => r.e.revenue, type: "money", total: true,
       render: (r) => (
         <span className="cell-prog">
-          <b>{short(r.e.revenue)}</b>
+          <b>{moneyR(r.e.revenue)}</b>
           <span className="mini-prog"><i style={{ width: `${Math.round(r.e.progress * 100)}%` }} /></span>
           <small>{Math.round(r.e.progress * 100)}%</small>
         </span>
@@ -80,7 +81,7 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <PageTop title="Projects" sub="Every job we have taken on: fee, billing, cost and where it stands." action={<button className="btn" onClick={() => open.order()}>+ New project</button>} />
+      <PageTop title="Projects" sub="Every job we have taken on: fee, billing, cost and where it stands." action={<button className="btn" onClick={() => open.order()}><Icon name="plus" size={16} /> New project</button>} />
       <DataTable
         id="projects"
         title="Projects"

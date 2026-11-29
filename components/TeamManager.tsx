@@ -46,7 +46,7 @@ export default function TeamManager() {
       }))
       .sort((a, b) => b.active - a.active || a.name.localeCompare(b.name));
   };
-  const outOfDate = db.staff.filter((p) => p.monthly && Math.abs(hourlyFromMonthly(p.monthly, s) - p.rate) >= 0.01);
+  const outOfDate = db.staff.filter((p) => p.monthly && Math.abs(hourlyFromMonthly(p.monthly, s) - p.rate) >= 1);
 
   const recalcAll = async () => {
     await update((d) => {
@@ -77,7 +77,6 @@ export default function TeamManager() {
     <>
       <div className="section-head">
         <div>
-          <b>Team</b>
           <span className="muted">
             Hourly cost = monthly cost ÷ ({s.workDays} days × {s.workHours} h). Change these in Working time.
           </span>
@@ -125,7 +124,7 @@ export default function TeamManager() {
               {people.length === 0 && <Empty cols={7}>{db.staff.length ? "No one matches" : "No team yet. Click “Add person”."}</Empty>}
               {people.map((p) => {
                 const on = assignedTo(p.id);
-                const stale = p.monthly && Math.abs(hourlyFromMonthly(p.monthly, s) - p.rate) >= 0.01;
+                const stale = p.monthly && Math.abs(hourlyFromMonthly(p.monthly, s) - p.rate) >= 1;
                 const expanded = openRows.includes(p.id);
                 const groups = expanded ? workFor(p.id) : [];
                 const clientCount = new Set(on.map((o) => o.clientId)).size;
@@ -142,7 +141,7 @@ export default function TeamManager() {
                     <td className="num">{money(p.rate * (s.workHours || 8))}</td>
                     <td className="num">
                       <b>{money(p.rate)}</b>
-                      {stale && <div className="late">was set before; recalc gives {money(hourlyFromMonthly(p.monthly!, s))}</div>}
+                      {stale && <div className="muted" style={{ fontSize: 11.5 }}>new rate {money(hourlyFromMonthly(p.monthly!, s))} after recalculating</div>}
                     </td>
                     <td>
                       {on.length ? (

@@ -10,6 +10,7 @@ import { IconBtn, PageTop } from "@/components/ui";
 import { r2 } from "@/lib/calc";
 import { REPORT_STATUS, type WorkLog } from "@/lib/types";
 import { PageSkeleton } from "@/components/Skeleton";
+import { Icon } from "@/components/icons";
 
 type Row = { w: WorkLog; person: string; role: string; project: string; projectId: string; client: string; cost: number; by: string; time: string };
 const BY: Record<string, string> = { team: "Daily report", manager: "Office", auto: "Filled by office" };
@@ -64,7 +65,7 @@ export default function TimesheetsPage() {
 
   return (
     <>
-      <PageTop title="Timesheets" sub="Every hour the team logged and what it cost (hours × hourly rate)." action={<button className="btn ghost" onClick={() => open.worklog()}>+ Add hours</button>} />
+      <PageTop title="Timesheets" sub="Every hour the team logged and what it cost (hours × hourly rate)." action={<button className="btn ghost" onClick={() => open.worklog()}><Icon name="plus" size={16} /> Add hours</button>} />
       <DataTable
         id="timesheets"
         title="Timesheets"

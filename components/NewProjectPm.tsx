@@ -8,6 +8,7 @@ import { Field, Modal } from "./ui";
 import { clientNameFrom, matchClient, notesFrom, type Extracted } from "@/lib/docparse";
 import { uploadDoc } from "@/lib/docstore";
 import { today } from "@/lib/calc";
+import { DateInput } from "./DateInput";
 
 type NewClient = { name: string; contact: string; phone: string; email: string; gstin: string; city: string; address: string };
 const emptyClient: NewClient = { name: "", contact: "", phone: "", email: "", gstin: "", city: "", address: "" };
@@ -97,8 +98,8 @@ export function NewProjectPm({ data, onClose, send, onCreated }: { data: PortalD
         <Field label="Service / scope of work" req full><input value={f.service} onChange={set("service")} placeholder="e.g. Final Mine Closure Plan (FMCP) – Limestone" /></Field>
         <Field label="Site / mine"><input value={f.site} onChange={set("site")} /></Field>
         <Field label="Fee before GST (₹)"><input type="number" step="any" value={f.fee} onChange={set("fee")} placeholder="From the PO" /></Field>
-        <Field label="Start date"><input type="date" value={f.date} onChange={set("date")} /></Field>
-        <Field label="Target date"><input type="date" value={f.target} onChange={set("target")} /></Field>
+        <Field label="Start date"><DateInput value={f.date} clearable={false} onChange={set("date")} /></Field>
+        <Field label="Target date"><DateInput value={f.target} onChange={set("target")} /></Field>
         <Field label="Notes (client PO, payment terms, scope)" full><textarea rows={5} value={f.notes} onChange={set("notes")} /></Field>
         <Field label={`Team (${team.length} picked)`} full>
           <div className="team-picks">

@@ -8,10 +8,11 @@ export interface Appearance {
   density: "comfortable" | "compact";
   text: "small" | "normal" | "large";
   sidebar: "light" | "dark";
+  buttons: "soft" | "accent" | "dark";
   start: "/" | "/orders" | "/invoices" | "/clients";
 }
 
-export const DEFAULTS: Appearance = { accent: "teal", density: "comfortable", text: "normal", sidebar: "light", start: "/" };
+export const DEFAULTS: Appearance = { accent: "teal", density: "comfortable", text: "normal", sidebar: "light", buttons: "soft", start: "/" };
 
 /** [label, main, soft background, border, tint, "r, g, b", darker] */
 export const ACCENTS: Record<string, [string, string, string, string, string, string, string]> = {
@@ -47,6 +48,7 @@ export function applyAppearance(a: Appearance) {
   root.dataset.density = a.density;
   root.dataset.text = a.text;
   root.dataset.sidebar = a.sidebar;
+  root.dataset.buttons = a.buttons;
 }
 
 export function saveAppearance(a: Appearance) {
@@ -57,4 +59,4 @@ export function saveAppearance(a: Appearance) {
 /** Tiny script for <head>: applies the saved look before the first paint (no flash). */
 export const BOOT_SCRIPT = `(function(){try{var a=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"{}");var A=${JSON.stringify(
   Object.fromEntries(Object.entries(ACCENTS).map(([k, v]) => [k, v.slice(1)])),
-)};var c=A[a.accent];var r=document.documentElement;if(c){var n=["--brand","--brand-soft","--brand-line","--brand-tint","--brand-rgb","--brand-strong"];for(var i=0;i<n.length;i++)r.style.setProperty(n[i],c[i]);}r.dataset.density=a.density||"comfortable";r.dataset.text=a.text||"normal";r.dataset.sidebar=a.sidebar||"light";}catch(e){}})();`;
+)};var c=A[a.accent];var r=document.documentElement;if(c){var n=["--brand","--brand-soft","--brand-line","--brand-tint","--brand-rgb","--brand-strong"];for(var i=0;i<n.length;i++)r.style.setProperty(n[i],c[i]);}r.dataset.density=a.density||"comfortable";r.dataset.text=a.text||"normal";r.dataset.sidebar=a.sidebar||"light";r.dataset.buttons=a.buttons||"soft";}catch(e){}})();`;

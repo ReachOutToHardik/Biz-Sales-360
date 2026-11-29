@@ -102,9 +102,7 @@ export default function OrderCost({
   return (
     <div className="detail">
       <div className="crumbs">
-        <Link href="/orders">Projects</Link>
-        <span>›</span>
-        <span>{o.no}</span>
+        <Link href="/orders">‹ All projects</Link>
       </div>
       <div className="top pv-head">
         <div style={{ minWidth: 0 }}>
@@ -129,7 +127,7 @@ export default function OrderCost({
         <div>
           <span className="k">Fee</span>
           <span className="v">{moneyR(e.value)}</span>
-          <span className="s">{qtyFmt(o.qty)} {unit} × {money(o.rate)} · before GST</span>
+          <span className="s">{o.qty === 1 ? "Before GST" : `${qtyFmt(o.qty)} × ${money(o.rate)} · before GST`}</span>
         </div>
         <div>
           <span className="k">Billed</span>
